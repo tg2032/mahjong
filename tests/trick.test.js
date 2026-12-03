@@ -94,6 +94,11 @@ exports.run = t => {
   menu(); g.findButton(/お守り/).onclick(); const sc = S.scores.slice(); G.onPlayerDiscard(13);
   t.ok('お守り: ロンを防ぎ、点数は動かず、1回で消える', S.tricks.guard === 0 && S.guard === false && !S.over && S.scores.join() === sc.join());
 
+  t.ok('お守り: ロンを防いだことがログに出る', Array.from(g.els.log.children).some(e => e.textContent.includes('ロンを防いだ')));
+  S = myTurn(); S.hands[1] = ['m1','m4','m7','p1','p4','p7','s1','s4','s7','z1','z2','z3','z4']; S.hands[2] = S.hands[1].slice(); S.hands[3] = S.hands[1].slice();
+  g.els.log.innerHTML = ''; G.trickGuard(); G.onPlayerDiscard(13);
+  t.ok('お守り: 狙われていない打牌でも、効果が切れたことが分かる', S.guard === false && Array.from(g.els.log.children).some(e => e.textContent.includes('狙われていなかった')));
+
   const rnd2 = Math.random;
   try {
     // 引き寄せ: テンパイの手に和了牌を引き寄せる

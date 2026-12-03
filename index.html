@@ -971,7 +971,7 @@ showResult('三家和 流局',[],[],[['三人が同じ牌でロン','']],'流局
 function afterDiscard(from,tile){
 if(S.over)return;const myAct=actId;
 let order=ronWinners(from,tile);
-if(from===0&&S.guard){S.guard=false;if(order.length){log('🛡 お守り: ロンを防いだ');say('お守り');order=[];}}
+if(from===0&&S.guard){S.guard=false;if(order.length){log('🛡 お守り: ロンを防いだ');say('お守り');order=[];}else log('🛡 お守り: この打牌は狙われていなかった(効果はここまで)');}
 if(order.length>=3){sanchaho();return;}
 if(order.length===0&&isSuufuurenda()){abortDraw('四風連打 流局','四人が同じ風牌を捨てました');return;}
 if(order.length===0&&isSuuchaRiichi()){abortDraw('四家立直 流局','四人全員がリーチしました');return;}
