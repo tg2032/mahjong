@@ -37,6 +37,10 @@ exports.run = t => {
   t.ok('裏技: ルールで「なし」にするとボタンが出ない', !labels().some(l => /裏技|透視|裏ドラ|ツモ直し/.test(l)));
   g.setRules({ trick: 'on' });
 
+  // Escで一覧を閉じる
+  S = myTurn(); menu(); G.onKey({ key: 'Escape', preventDefault() {} });
+  t.ok('裏技: Escで一覧が閉じ、元のボタンに戻る', S.trickMenu === false && labels().some(l => l.includes('裏技')) && !labels().some(l => l.includes('戻る')));
+
   // 透視
   S = myTurn(); menu(); g.findButton(/透視/).onclick();
   t.ok('透視: 回数が減り、他家の手牌が表示される', S.tricks.peek === 1 && S.peek === true && /sm/.test(g.els.seat1.innerHTML) && g.els.seat1.innerHTML.length > 0);

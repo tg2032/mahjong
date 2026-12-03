@@ -248,7 +248,7 @@ header button{padding:5px 9px!important;font-size:12px!important}
 ・<span class="kbd">リーチ後の暗槓</span>: 引いた牌で4枚そろい、待ちが変わらない場合だけできます。<span class="kbd">ダブル役満</span>(国士十三面・四暗刻単騎・純正九蓮宝燈・大四喜)と<span class="kbd">切り上げ満貫</span>はルール設定で切り替えられます<br>
 ・<span class="kbd">責任払い(パオ)</span>: 3枚目の三元牌(大三元)/4枚目の風牌(大四喜)を鳴かせた人が責任者。ツモ和了は責任者が全額、ロン和了は責任者と放銃者が半額ずつ負担します(ルール設定で切り替え可)<br>
 ・<span class="kbd">続きから</span>: 対局は各局の開始時に自動保存されます。ブラウザを閉じても、開き直すと「続きから」で再開できます(その局は配牌からやり直し)<br>
-・<span class="kbd">キーボード</span>: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除、結果画面はEnterで次へ<br>
+・<span class="kbd">キーボード</span>: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除(裏技の一覧は閉じる)、結果画面はEnterで次へ<br>
 ・<span class="kbd">効果音</span>と<span class="kbd">声</span>(リーチ・ポン・ロン等の発声)は、ヘッダのボタンで個別にON/OFFできます<br>
 ・<span class="kbd">?test=1</span> や自己診断ボタンで和了・シャンテン等の単体テスト実行</p>
 <div class="row"><button id="closeHelp" class="dark">閉じる</button></div></div></div>
@@ -785,7 +785,7 @@ function handIdx(bases,fromEnd){const h=S.hands[0];const used=new Set(),res=[];b
 function riichiIdx(){const h=S.hands[0],res=[];for(let i=0;i<h.length;i++){const tmp=h.slice();tmp.splice(i,1);if(shantenAll(tmp,S.melds[0].length)===0)res.push(i);}return res;}
 function setControls(list){const c=document.getElementById('controls');c.innerHTML='';const all=new Set();list.forEach(b=>{const btn=document.createElement('button');if(b.key){if(btn.dataset)btn.dataset.key=b.key;else btn.key=b.key;}btn.textContent=b.label;if(b.cls)btn.className=b.cls;btn.disabled=!!b.disabled;btn.onclick=b.onClick;
 if(b.hl&&b.hl.length){b.hl.forEach(i=>all.add(i));btn.onmouseenter=btn.onfocus=()=>setCandHot(b.hl);btn.onmouseleave=btn.onblur=()=>setCandHot([]);}
-c.appendChild(btn);});setCand([...all],[]);}
+c.appendChild(btn);});if(S)S.trickMenu=false;setCand([...all],[]);}
 // ---- 自分ツモ ----
 function playerDraw(isRinshan){
 if(S.over||S.turn!==0)return;
@@ -833,7 +833,7 @@ function trickButtons(){const T=S.tricks,b=[];if(S.turn!==0||S.over||S.hands[0].
  add(!S.lucky&&S.wall.length>4,'lucky','🧲 引き寄せ',trickLucky,true);
  add(!!bestDoraSwap(),'dora','💎 ドラすり替え',trickDora,true);
  return b;}
-function openTricks(){if(!S||S.over||S.turn!==0||S.riichiWait)return;setControls([...trickButtons(),{label:'◀ 戻る',cls:'dark',onClick:refreshPlayerButtons}]);}
+function openTricks(){if(!S||S.over||S.turn!==0||S.riichiWait)return;setControls([...trickButtons(),{label:'◀ 戻る',cls:'dark',onClick:refreshPlayerButtons}]);S.trickMenu=true;}
 function canTrick(k){return !!S&&!S.over&&S.turn===0&&!S.riichiWait&&S.tricks[k]>0;}
 function trickBox(title,tiles){const box=document.getElementById('hintBox');if(box){box.style.display='';box.innerHTML=`<b>${title}</b><div style="margin-top:4px">${tiles}</div>`;}}
 function trickPeek(){if(!canTrick('peek')||S.peek)return;S.tricks.peek--;S.peek=true;log('👁 透視: 他家の手牌を見た');say('透視');render();refreshPlayerButtons();}
@@ -1645,7 +1645,7 @@ document.getElementById('ruleBtn2').onclick=openRuleModal;
 document.getElementById('closeRule').onclick=()=>document.getElementById('ruleModal').classList.remove('open');
 document.getElementById('sortBtn').onclick=()=>{if(S){const h=S.hands[0];if(S.drawnIdx>=0&&S.drawnIdx===h.length-1){const d=h.pop();sortHand(h);h.push(d);}else sortHand(h);render();}};
 document.getElementById('tsumogiriBtn').onclick=()=>{if(S&&S.turn===0&&!S.waiting&&!S.over&&S.drawnIdx>=0){onPlayerDiscard(S.drawnIdx);}};
-// キーボード操作: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除
+// キーボード操作: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除(裏技の一覧を開いていれば閉じる)
 function onKey(e){
 if(!S)return;const k=e.key;const stop=()=>{if(e.preventDefault)e.preventDefault();};
 if(document.getElementById('resultModal').classList.contains('open')){if(k==='Enter'){stop();const nb=document.getElementById('nextBtn');if(nb&&nb.onclick)nb.onclick();}return;}
@@ -1656,7 +1656,7 @@ if(S.waiting){if(k==='p'||k==='P'){stop();const pb=typeof document.querySelector
 if(S.turn!==0)return;
 const len=S.hands[0].length;
 if(k==='ArrowLeft'||k==='ArrowRight'){stop();const cur=S.sel?S.sel.i:(S.drawnIdx>=0?S.drawnIdx:len-1);const ni=Math.max(0,Math.min(len-1,cur+(k==='ArrowLeft'?-1:1)));S.sel={i:ni,t:S.hands[0][ni]};paintCand();return;}
-if(k==='Escape'){S.sel=null;paintCand();return;}
+if(k==='Escape'){if(S.trickMenu){refreshPlayerButtons();return;}S.sel=null;paintCand();return;}
 if(k==='Enter'||k===' '){stop();const i=S.sel?S.sel.i:S.drawnIdx;if(i>=0)onPlayerDiscard(i);return;}
 if((k==='t'||k==='T')&&S.drawnIdx>=0){onPlayerDiscard(S.drawnIdx);}}
 document.addEventListener('keydown',onKey);
