@@ -48,6 +48,15 @@ exports.run = t => {
   const g3 = loadGame(undefined, { store: g2.store });
   t.ok('終了後は「続きから」が出ない', g3.els.resumeBtn.style.display === 'none');
 
+  // 対局中にページを閉じようとしたら確認する(保存は局の開始時だけなので、進行中の局は失われる)
+  const ev = () => { const e = { prevented: false, returnValue: undefined, preventDefault() { this.prevented = true; } }; return e; };
+  const gb = loadGame(); let e0 = ev(); gb.G.onBeforeUnload(e0);
+  t.ok('対局前は閉じる確認を出さない', !e0.prevented && e0.returnValue === undefined);
+  gb.timers.length = 0; gb.G.newGame(0); let e1 = ev(); gb.G.onBeforeUnload(e1);
+  t.ok('対局中は閉じる確認を出す', e1.prevented && e1.returnValue === '');
+  gb.G.S.scores = [30000, 25000, 25000, 20000]; gb.G.endGame('テスト'); let e2 = ev(); gb.G.onBeforeUnload(e2);
+  t.ok('対局終了後は閉じる確認を出さない', !e2.prevented);
+
   // 通算成績の表示・リセット
   const gs = loadGame(); gs.G.openRuleModal();
   t.ok('成績がないとき', /まだ対局がありません/.test(gs.G.statsText()));
