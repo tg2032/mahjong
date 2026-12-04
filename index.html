@@ -248,7 +248,7 @@ header button{padding:5px 9px!important;font-size:12px!important}
 ・<span class="kbd">リーチ後の暗槓</span>: 引いた牌で4枚そろい、待ちが変わらない場合だけできます。<span class="kbd">ダブル役満</span>(国士十三面・四暗刻単騎・純正九蓮宝燈・大四喜)と<span class="kbd">切り上げ満貫</span>はルール設定で切り替えられます<br>
 ・<span class="kbd">責任払い(パオ)</span>: 3枚目の三元牌(大三元)/4枚目の風牌(大四喜)を鳴かせた人が責任者。ツモ和了は責任者が全額、ロン和了は責任者と放銃者が半額ずつ負担します(ルール設定で切り替え可)<br>
 ・<span class="kbd">続きから</span>: 対局は各局の開始時に自動保存されます。ブラウザを閉じても、開き直すと「続きから」で再開できます(その局は配牌からやり直し)<br>
-・<span class="kbd">キーボード</span>: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除(裏技の一覧は閉じる)、結果画面はEnterで次へ<br>
+・<span class="kbd">キーボード</span>: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除(裏技の一覧・遊び方・ルールの画面は閉じる)、結果画面はEnterで次へ<br>
 ・<span class="kbd">効果音</span>と<span class="kbd">声</span>(リーチ・ポン・ロン等の発声)は、ヘッダのボタンで個別にON/OFFできます<br>
 ・<span class="kbd">?test=1</span> や自己診断ボタンで和了・シャンテン等の単体テスト実行</p>
 <div class="row"><button id="closeHelp" class="dark">閉じる</button></div></div></div>
@@ -1651,7 +1651,10 @@ document.getElementById('sortBtn').onclick=()=>{if(S){const h=S.hands[0];if(S.dr
 document.getElementById('tsumogiriBtn').onclick=()=>{if(S&&S.turn===0&&!S.waiting&&!S.over&&S.drawnIdx>=0){onPlayerDiscard(S.drawnIdx);}};
 // キーボード操作: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除(裏技の一覧を開いていれば閉じる)
 function onKey(e){
-if(!S)return;const k=e.key;const stop=()=>{if(e.preventDefault)e.preventDefault();};
+const k=e.key;const stop=()=>{if(e.preventDefault)e.preventDefault();};
+// 遊び方・ルールの画面はEscで閉じる(対局開始前でも)
+if(k==='Escape'){for(const id of ['helpModal','ruleModal']){const m=document.getElementById(id);if(m&&m.classList.contains('open')){stop();m.classList.remove('open');return;}}}
+if(!S)return;
 // ボタンを選んでいるときのEnter/Spaceは、打牌ではなくそのボタンを押す
 if((k==='Enter'||k===' ')&&e.target&&e.target.tagName==='BUTTON')return;
 if(document.getElementById('resultModal').classList.contains('open')){if(k==='Enter'){stop();const nb=document.getElementById('nextBtn');if(nb&&nb.onclick)nb.onclick();}return;}

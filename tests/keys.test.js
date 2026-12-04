@@ -35,6 +35,13 @@ exports.run = t => {
   let prevented = 0; const l1 = S.hands[0].length;
   ['Enter', ' '].forEach(k => G.onKey({ key: k, target: { tagName: 'BUTTON' }, preventDefault() { prevented++; } }));
   t.ok('ボタン上のEnter/Space: 打牌せず、ボタンの動作も止めない', S.hands[0].length === l1 && prevented === 0);
+  // Escで遊び方・ルールの画面を閉じる(対局開始前でも)
+  const gm = loadGame();
+  ['helpModal', 'ruleModal'].forEach(id => {
+    let open = true; gm.G.document.getElementById(id).classList = { add() { open = true; }, remove() { open = false; }, contains() { return open; } };
+    gm.G.onKey({ key: 'Escape', preventDefault() {} });
+    t.ok('Escで閉じる: ' + id, open === false);
+  });
   // 牌の読み上げ名
   const names = ['m1', 'm0', 'p5', 'p0', 's9', 'z1', 'z5', 'z7'].map(x => /aria-label="([^"]*)"/.exec(G.tileHTML(x))[1]);
   t.eq('aria-label', names, ['1萬', '赤5萬', '5筒', '赤5筒', '9索', '東', '白', '中']);
