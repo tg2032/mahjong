@@ -12,7 +12,11 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(r).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); return res; })
+    fetch(r).then(res => {
+      // サーバーのエラー応答で、正常なキャッシュを上書きしない(キャッシュがあればそちらを返す)
+      if (!res.ok) return caches.match(r).then(m => m || res);
+      const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); return res;
+    })
       .catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
   );
 });

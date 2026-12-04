@@ -36,7 +36,7 @@ exports.run = async t => {
   // ---- Service Worker の動作を模擬環境で検証(install / activate / fetch) ----
   const listeners = {};
   const store = new Map(); const deleted = [];
-  const mkRes = body => ({ body, clone() { return this; } });
+  const mkRes = (body, ok = true) => ({ body, ok, clone() { return this; } });
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, skipWaiting() {}, clients: { claim() { return Promise.resolve(); } } },
     location: { origin: 'https://example.test' },
@@ -68,6 +68,18 @@ exports.run = async t => {
   t.ok('fetch(オフライン): キャッシュで応答', res && res.body === 'net:https://example.test/index.html');
   res = await doFetch('https://example.test/unknown', { online: false });
   t.ok('fetch(オフライン・未キャッシュ): index.html にフォールバック', res && res.body === 'asset:./index.html');
+  // サーバーのエラー応答(503など)
+  const errFetch = async url => {
+    sandbox.fetch = async () => mkRes('error', false);
+    let p = null; listeners.fetch({ request: { url, method: 'GET' }, respondWith: x => { p = x; } });
+    return await p;
+  };
+  res = await errFetch('https://example.test/index.html');
+  await new Promise(r => setTimeout(r, 5));
+  t.ok('fetch(サーバーエラー): キャッシュで応答し、上書きしない', res.body === 'net:https://example.test/index.html' && store.get('https://example.test/index.html').body === 'net:https://example.test/index.html');
+  res = await errFetch('https://example.test/missing');
+  await new Promise(r => setTimeout(r, 5));
+  t.ok('fetch(サーバーエラー・未キャッシュ): エラー応答をそのまま返し、保存しない', res.body === 'error' && !store.has('https://example.test/missing'));
   t.ok('POSTは素通し(respondWithしない)', (await doFetch('https://example.test/x', { method: 'POST' })) === undefined);
   t.ok('他のオリジンは素通し', (await doFetch('https://cdn.other/x.js')) === undefined);
 };
