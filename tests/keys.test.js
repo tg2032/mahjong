@@ -42,6 +42,14 @@ exports.run = t => {
     gm.G.onKey({ key: 'Escape', preventDefault() {} });
     t.ok('Escで閉じる: ' + id, open === false);
   });
+  // 親決め(サイコロ)の画面はEnterで進む
+  const gd = loadGame(); let clicks = 0;
+  const dm = gd.G.document.getElementById('diceModal'); dm.classList = { add() {}, remove() {}, contains() { return true; } };
+  const db = gd.G.document.getElementById('diceBtn'); db.click = () => { clicks++; };
+  gd.G.onKey({ key: 'Enter', preventDefault() {} });
+  t.ok('親決め: Enterでサイコロのボタンを押す', clicks === 1);
+  db.disabled = true; gd.G.onKey({ key: 'Enter', preventDefault() {} });
+  t.ok('親決め: サイコロが転がっている間のEnterは無視', clicks === 1);
   // 牌の読み上げ名
   const names = ['m1', 'm0', 'p5', 'p0', 's9', 'z1', 'z5', 'z7'].map(x => /aria-label="([^"]*)"/.exec(G.tileHTML(x))[1]);
   t.eq('aria-label', names, ['1萬', '赤5萬', '5筒', '赤5筒', '9索', '東', '白', '中']);
