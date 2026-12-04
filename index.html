@@ -1648,6 +1648,8 @@ document.getElementById('tsumogiriBtn').onclick=()=>{if(S&&S.turn===0&&!S.waitin
 // キーボード操作: ←→で牌を選択、Enter/Spaceで打牌、Tでツモ切り、Hでヒント、Pでパス(鳴きの場面)、Escで選択解除(裏技の一覧を開いていれば閉じる)
 function onKey(e){
 if(!S)return;const k=e.key;const stop=()=>{if(e.preventDefault)e.preventDefault();};
+// ボタンを選んでいるときのEnter/Spaceは、打牌ではなくそのボタンを押す
+if((k==='Enter'||k===' ')&&e.target&&e.target.tagName==='BUTTON')return;
 if(document.getElementById('resultModal').classList.contains('open')){if(k==='Enter'){stop();const nb=document.getElementById('nextBtn');if(nb&&nb.onclick)nb.onclick();}return;}
 if(typeof document.querySelector==='function'&&document.querySelector('.modal.open'))return;
 if(S.over)return;
@@ -1660,6 +1662,8 @@ if(k==='Escape'){if(S.trickMenu){refreshPlayerButtons();return;}S.sel=null;paint
 if(k==='Enter'||k===' '){stop();const i=S.sel?S.sel.i:S.drawnIdx;if(i>=0)onPlayerDiscard(i);return;}
 if((k==='t'||k==='T')&&S.drawnIdx>=0){onPlayerDiscard(S.drawnIdx);}}
 document.addEventListener('keydown',onKey);
+// マウスやタップで押したボタンにはフォーカスを残さない(直後のEnterで同じボタンが再び押されないように)
+document.addEventListener('mousedown',e=>{if(e.target&&e.target.closest&&e.target.closest('button'))e.preventDefault();});
 if(location.search.includes('test=1'))setTimeout(selfTest,500);
 </script>
 </body>

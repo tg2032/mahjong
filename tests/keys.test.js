@@ -30,6 +30,11 @@ exports.run = t => {
   S = g.fresh(0); S.turn = 2; const l0 = S.hands[0].length; key('Enter');
   t.ok('他家の番のEnterは無視', S.hands[0].length === l0);
   S.over = true; S.turn = 0; key('Enter'); t.ok('局終了後は無視', S.hands[0].length === l0);
+  // ボタンにフォーカスがあるときのEnter/Spaceは、そのボタンの操作に任せる
+  S = g.fresh(0); S.turn = 0; S.drawn = S.hands[0][13]; S.drawnIdx = 13; S.sel = null;
+  let prevented = 0; const l1 = S.hands[0].length;
+  ['Enter', ' '].forEach(k => G.onKey({ key: k, target: { tagName: 'BUTTON' }, preventDefault() { prevented++; } }));
+  t.ok('ボタン上のEnter/Space: 打牌せず、ボタンの動作も止めない', S.hands[0].length === l1 && prevented === 0);
   // 牌の読み上げ名
   const names = ['m1', 'm0', 'p5', 'p0', 's9', 'z1', 'z5', 'z7'].map(x => /aria-label="([^"]*)"/.exec(G.tileHTML(x))[1]);
   t.eq('aria-label', names, ['1萬', '赤5萬', '5筒', '赤5筒', '9索', '東', '白', '中']);
