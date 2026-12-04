@@ -45,6 +45,10 @@ exports.run = t => {
   const box = gs.els.statsBox.children;
   t.ok('ルール画面に成績とリセットボタンが出る', box.length === 2 && /通算成績/.test(box[0].textContent) && box[1].textContent === '成績をリセット');
   box[1].onclick();
+  t.ok('リセット1回目は確認だけで、成績は残る', gs.store.has('mj_stats') && /もう一度/.test(box[1].textContent));
+  gs.G.openRuleModal();
+  t.ok('開き直すと確認状態は解除される', gs.els.statsBox.children[1].textContent === '成績をリセット');
+  gs.els.statsBox.children[1].onclick(); gs.els.statsBox.children[1].onclick();
   t.ok('リセットで成績が消える', !gs.store.has('mj_stats') && /まだ対局がありません/.test(gs.els.statsBox.children[0].textContent));
   gs.store.set('mj_stats', '{壊れ'); t.ok('壊れた成績データでも落ちない', /まだ対局がありません/.test(gs.G.statsText()));
 

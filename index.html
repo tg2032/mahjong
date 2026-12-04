@@ -409,7 +409,8 @@ return `通算成績: ${st.games}戦 / 平均順位 ${(st.sum/st.games).toFixed(
 function refreshStats(){const b=document.getElementById('statsBox');if(!b)return;b.innerHTML='';
  const tx=document.createElement('div');tx.textContent=statsText();b.appendChild(tx);
  const rb=document.createElement('button');rb.textContent='成績をリセット';rb.className='dark';rb.style.cssText='padding:4px 10px;font-size:12px;margin-top:4px';
- rb.onclick=()=>{try{localStorage.removeItem('mj_stats');}catch(e){}refreshStats();};b.appendChild(rb);}
+ // 押し間違いで消えないように、2回押して消去する
+ let armed=false;rb.onclick=()=>{if(!armed){armed=true;rb.textContent='もう一度押すと成績を消去';return;}try{localStorage.removeItem('mj_stats');}catch(e){}refreshStats();};b.appendChild(rb);}
 function openRuleModal(){refreshStats();
 const locked=!!(S&&S.rules&&!S.ended);
 document.querySelectorAll('#ruleList select').forEach(e=>{e.disabled=locked&&e.id.startsWith('rule_');});
