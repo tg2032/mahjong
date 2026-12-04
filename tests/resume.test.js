@@ -30,6 +30,18 @@ exports.run = t => {
   g2.flush(60);
   t.ok('再開した対局が進行する', S2.rivers.some(r => r.length > 0));
 
+  // 中断した対局があるときの「対局開始」は、2回押すまで始めない
+  const saved = new Map([['mj_save', g1.store.get('mj_save')]]);
+  const gn = loadGame(undefined, { store: saved }); const sb = gn.els.startBtn;
+  sb.onclick({ target: sb });
+  t.ok('中断中の対局開始: 1回目は確認だけ', sb.style.display !== 'none' && /もう一度/.test(sb.textContent) && gn.els.resumeBtn.style.display === '');
+  sb.onclick({ target: sb });
+  t.ok('中断中の対局開始: 2回目で親決めに進み、表示は元に戻る', sb.style.display === 'none' && sb.textContent === '対局開始');
+  const gr = loadGame(undefined, { store: saved }); gr.els.startBtn.onclick({ target: gr.els.startBtn }); gr.els.resumeBtn.onclick();
+  t.ok('確認中に「続きから」を選ぶと、確認状態は解除される', gr.els.startBtn.textContent === '対局開始');
+  const ge = loadGame(); ge.els.startBtn.onclick({ target: ge.els.startBtn });
+  t.ok('保存がなければ、1回で始まる', ge.els.startBtn.style.display === 'none');
+
   // 対局終了で保存が消える
   S2.scores = [31000, 22000, 24000, 23000]; g2.G.endGame('テスト');
   t.ok('対局終了で保存が消える', !g2.store.has('mj_save'));

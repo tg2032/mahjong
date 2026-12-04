@@ -1621,7 +1621,10 @@ finally{S=saved;}
 alert(out.join('\n'));}
 // ---- 配線 ----
 document.getElementById('resumeBtn').style.display='none';
-document.getElementById('startBtn').onclick=e=>{e.target.style.display='none';document.getElementById('resumeBtn').style.display='none';document.getElementById('settingsRow').style.display='none';openDiceModal();};
+// 中断した対局があるときは、押し間違いで上書きしないように2回押して始める
+let startArmed=false;
+function disarmStart(){startArmed=false;document.getElementById('startBtn').textContent='対局開始';}
+document.getElementById('startBtn').onclick=e=>{if(!startArmed&&loadSave()){startArmed=true;e.target.textContent='もう一度押すと新規開始(中断中の対局は消えます)';return;}disarmStart();e.target.style.display='none';document.getElementById('resumeBtn').style.display='none';document.getElementById('settingsRow').style.display='none';openDiceModal();};
 document.getElementById('nextBtn').onclick=()=>document.getElementById('resultModal').classList.remove('open');
 document.getElementById('helpBtn').onclick=()=>document.getElementById('helpModal').classList.add('open');
 document.getElementById('closeHelp').onclick=()=>document.getElementById('helpModal').classList.remove('open');
@@ -1638,7 +1641,7 @@ document.getElementById('copyLogBtn').onclick=copyLog;
 (function(){const sv=loadSave();if(!sv)return;const rb=document.getElementById('resumeBtn');
  const rn=['東','南','西','北'][Math.min(3,sv.round>>2)]+((sv.round%4)+1)+'局';
  rb.textContent=`続きから(${rn}${sv.honba?' '+sv.honba+'本場':''})`;rb.style.display='';
- rb.onclick=()=>{rb.style.display='none';document.getElementById('startBtn').style.display='none';document.getElementById('settingsRow').style.display='none';resumeGame(sv);};})();
+ rb.onclick=()=>{disarmStart();rb.style.display='none';document.getElementById('startBtn').style.display='none';document.getElementById('settingsRow').style.display='none';resumeGame(sv);};})();
 document.getElementById('hintBtn').onclick=showHint;
 applyHintMode();
 document.getElementById('ruleBtn').onclick=openRuleModal;
